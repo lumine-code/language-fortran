@@ -19,6 +19,7 @@
     "injectionsQuery": "fortran-injections.scm",
     "foldsQuery": "fortran-folds.scm",
     "indentsQuery": "fortran-indents.scm",
+    "tagsQuerySupportsLocalPath": true,
     "tagsQuery": "fortran-tags.scm",
     "localsQuery": "fortran-locals.scm"
   }
