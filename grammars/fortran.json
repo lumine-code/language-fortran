@@ -13,7 +13,7 @@
     // line before trusting it — `gh api repos/OWNER/REPO/compare/<ref>...HEAD`
     // reporting `diverged` or a nonzero `behind` means it is not.
     "parserSource": "github:stadelmanma/tree-sitter-fortran#d05165a6f0bd044ba1f89865927a752dd5168e66",
-    "wasmBuildTool": "tree-sitter-cli#v0.27.2",
+    "wasmBuildTool": "tree-sitter-cli#v0.27.3",
     "grammar": "fortran.wasm",
     "highlightsQuery": "fortran-highlights.scm",
     "injectionsQuery": "fortran-injections.scm",
