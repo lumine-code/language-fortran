@@ -25,7 +25,7 @@ describe("Fortran sample fixture", () => {
     return editor.scopeDescriptorForBufferPosition([row, column]).getScopesArray();
   }
 
-  it("parses without error", async () => {
+  it("parses without error", () => {
     assert.equal(editor.getGrammar().scopeName, "source.fortran");
     assert.equal(editor.languageMode.tree.rootNode.hasError, false);
   });

@@ -1,17 +1,13 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 const CASES = require("../../spec/fixtures/upstream-empty-parameters.json");
 
 describe("Fortran upstream empty parameter lists", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-fortran");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.fortran"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-fortran", "source.fortran");
   });
-
-  afterEach(() => editor?.destroy());
 
   const rootNode = () => editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
 

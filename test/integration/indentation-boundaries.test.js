@@ -1,15 +1,12 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("language-fortran indentation boundaries", () => {
   let editor;
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-fortran");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.fortran"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-fortran", "source.fortran");
     editor.update({ tabLength: 4, softTabs: true });
     await editor.whenGrammarSettled();
   });
-  afterEach(() => editor?.destroy());
 
   for (const [name, text, row, indent] of [
     ["uppercase header", "PROGRAM demo\nEND PROGRAM demo", 0, 4],
