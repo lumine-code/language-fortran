@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("language-fortran indentation boundaries", () => {
   let editor;
   beforeEach(async () => {
@@ -58,8 +60,8 @@ describe("language-fortran indentation boundaries", () => {
       editor.setCursorBufferPosition([row, Infinity]);
       editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(row + 1)).toBe(" ".repeat(indent));
-      expect(editor.getCursorBufferPosition().column).toBe(indent);
+      assert.equal(editor.lineTextForBufferRow(row + 1), " ".repeat(indent));
+      assert.equal(editor.getCursorBufferPosition().column, indent);
     });
   }
 
@@ -69,8 +71,8 @@ describe("language-fortran indentation boundaries", () => {
     editor.setCursorBufferPosition([1, Infinity]);
     editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(2)).toBe(" ".repeat(4));
-    expect(editor.getCursorBufferPosition().column).toBe(4);
+    assert.equal(editor.lineTextForBufferRow(2), " ".repeat(4));
+    assert.equal(editor.getCursorBufferPosition().column, 4);
   });
 
   it("does not indent after an inline if", async () => {
@@ -79,8 +81,8 @@ describe("language-fortran indentation boundaries", () => {
     editor.setCursorBufferPosition([1, Infinity]);
     editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(2)).toBe(" ".repeat(4));
-    expect(editor.getCursorBufferPosition().column).toBe(4);
+    assert.equal(editor.lineTextForBufferRow(2), " ".repeat(4));
+    assert.equal(editor.getCursorBufferPosition().column, 4);
   });
 
   it("still indents a program header", async () => {
@@ -89,7 +91,7 @@ describe("language-fortran indentation boundaries", () => {
     editor.setCursorBufferPosition([0, Infinity]);
     editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(1)).toBe(" ".repeat(4));
-    expect(editor.getCursorBufferPosition().column).toBe(4);
+    assert.equal(editor.lineTextForBufferRow(1), " ".repeat(4));
+    assert.equal(editor.getCursorBufferPosition().column, 4);
   });
 });

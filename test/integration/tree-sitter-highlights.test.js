@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
 
-const HIGHLIGHTS_PATH = path.join(__dirname, "..", "grammars", "fortran-highlights.scm");
+const HIGHLIGHTS_PATH = path.join(__dirname, "../..", "grammars", "fortran-highlights.scm");
 
 describe("Fortran Tree-sitter highlights", () => {
   let editor;
@@ -38,25 +40,31 @@ describe("Fortran Tree-sitter highlights", () => {
     lines.push(")", "end subroutine generated");
     await setUp(lines.join("\r\n"));
 
-    expect(editor.scopeDescriptorForBufferPosition([1, 2]).getScopesArray()).toContain(
-      "variable.parameter.fortran",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([1, 2])
+        .getScopesArray()
+        .includes("variable.parameter.fortran"),
     );
 
     const captures = await rawCaptures(3000, 3006);
     const parameters = captures.filter((capture) => capture.name === "variable.parameter.fortran");
-    expect(captures.length).toBeLessThanOrEqual(20);
-    expect(parameters.length).toBe(6);
-    expect(
+    assert.ok(captures.length <= 20);
+    assert.equal(parameters.length, 6);
+    assert.equal(
       parameters.every(
         (capture) =>
           capture.node.startPosition.row >= 3000 && capture.node.startPosition.row < 3006,
       ),
-    ).toBe(true);
+      true,
+    );
 
     const query = fs.readFileSync(HIGHLIGHTS_PATH, "utf8").replaceAll("\r\n", "\n");
-    expect(query).toContain(
-      "((identifier) @variable.parameter.fortran\n  (#is? test.childOfType parameters))",
+    assert.ok(
+      query.includes(
+        "((identifier) @variable.parameter.fortran\n  (#is? test.childOfType parameters))",
+      ),
     );
-    expect(query).not.toContain("(parameters\n  (identifier) @variable.parameter.fortran)");
+    assert.ok(!query.includes("(parameters\n  (identifier) @variable.parameter.fortran)"));
   });
 });

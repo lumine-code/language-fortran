@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 // The fixture beside this file is a plain sample of the language — the file to
@@ -11,49 +13,55 @@ describe("Fortran sample fixture", () => {
 
   beforeEach(async () => {
     await lumine.packages.activatePackage("language-fortran");
-    editor = await lumine.workspace.open(path.join(__dirname, "fixtures", "sample.f90"));
+    editor = await lumine.workspace.open(path.join(__dirname, "../../spec/fixtures", "sample.f90"));
     await editor.getBuffer().getLanguageMode().ready;
   });
 
   function scopesAt(text, offset = 0) {
     const lines = editor.getBuffer().getLines();
     const row = lines.findIndex((line) => line.includes(text));
-    expect(row).toBeGreaterThan(-1);
+    assert.ok(row > -1);
     const column = lines[row].indexOf(text) + offset;
     return editor.scopeDescriptorForBufferPosition([row, column]).getScopesArray();
   }
 
   it("parses without error", async () => {
-    expect(editor.getGrammar().scopeName).toBe("source.fortran");
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
+    assert.equal(editor.getGrammar().scopeName, "source.fortran");
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
   });
 
   it("scopes the punctuation this port had to split by hand", () => {
     // Upstream captured all of these as one Neovim `@punctuation.*` name.
-    expect(scopesAt("self%width", 4)).toContain("keyword.operator.accessor.fortran");
-    expect(scopesAt("totals = [ (real", 9)).toContain(
-      "punctuation.definition.array.begin.bracket.square.fortran",
+    assert.ok(scopesAt("self%width", 4).includes("keyword.operator.accessor.fortran"));
+    assert.ok(
+      scopesAt("totals = [ (real", 9).includes(
+        "punctuation.definition.array.begin.bracket.square.fortran",
+      ),
     );
-    expect(scopesAt("integer, parameter :: dp", 7)).toContain(
-      "punctuation.separator.comma.fortran",
+    assert.ok(
+      scopesAt("integer, parameter :: dp", 7).includes("punctuation.separator.comma.fortran"),
     );
-    expect(scopesAt("integer, parameter :: dp", 19)).toContain(
-      "punctuation.separator.declaration.fortran",
+    assert.ok(
+      scopesAt("integer, parameter :: dp", 19).includes(
+        "punctuation.separator.declaration.fortran",
+      ),
     );
   });
 
   it("scopes the line continuation", () => {
-    expect(scopesAt("floor%width, &", 13)).toContain("punctuation.separator.continuation.fortran");
+    assert.ok(
+      scopesAt("floor%width, &", 13).includes("punctuation.separator.continuation.fortran"),
+    );
   });
 
   it("scopes strings without claiming a quoting style the node cannot tell apart", () => {
     // A single `string_literal` node covers both `'…'` and `"…"`.
-    expect(scopesAt("'Fortran sample'", 1)).toContain("string.quoted.fortran");
+    assert.ok(scopesAt("'Fortran sample'", 1).includes("string.quoted.fortran"));
   });
 
   it("scopes comments, types and functions", () => {
-    expect(scopesAt("! A Fortran sample", 0)).toContain("comment.line.exclamation.fortran");
-    expect(scopesAt("real(dp) :: a", 0)).toContain("support.type.builtin.fortran");
-    expect(scopesAt("function rectangle_area", 9)).toContain("entity.name.function.fortran");
+    assert.ok(scopesAt("! A Fortran sample", 0).includes("comment.line.exclamation.fortran"));
+    assert.ok(scopesAt("real(dp) :: a", 0).includes("support.type.builtin.fortran"));
+    assert.ok(scopesAt("function rectangle_area", 9).includes("entity.name.function.fortran"));
   });
 });

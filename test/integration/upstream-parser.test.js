@@ -1,4 +1,6 @@
-const CASES = require("./fixtures/upstream-empty-parameters.json");
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
+const CASES = require("../../spec/fixtures/upstream-empty-parameters.json");
 
 describe("Fortran upstream empty parameter lists", () => {
   let editor;
@@ -15,20 +17,21 @@ describe("Fortran upstream empty parameter lists", () => {
 
   function check(test) {
     const root = rootNode();
-    expect(root.hasError).toBe(false);
-    expect(root.descendantsOfType("parameters").length).toBe(test.parametersCount);
+    assert.equal(root.hasError, false);
+    assert.equal(root.descendantsOfType("parameters").length, test.parametersCount);
     for (const expected of test.statements) {
       const statement = root
         .descendantsOfType(expected.type)
         .find((node) => node.childForFieldName("name")?.text === expected.name);
-      expect(statement).withContext(expected.name).toBeDefined();
+      assert.notEqual(statement, undefined, expected.name);
       const parameters = statement?.childForFieldName("parameters");
       if (expected.parameters === null) {
-        expect(parameters).toBeNull();
+        assert.equal(parameters, null);
       } else {
-        expect(parameters?.type).toBe("parameters");
-        expect(parameters?.text).toBe(expected.parameters.text);
-        expect(parameters?.namedChildren.map((node) => node.text)).toEqual(
+        assert.equal(parameters?.type, "parameters");
+        assert.equal(parameters?.text, expected.parameters.text);
+        assert.deepEqual(
+          parameters?.namedChildren.map((node) => node.text),
           expected.parameters.names,
         );
       }
@@ -38,15 +41,15 @@ describe("Fortran upstream empty parameter lists", () => {
   for (const test of CASES) {
     it(test.name + " through incremental edits and undo", async () => {
       editor.setText(test.text);
-      expect(await editor.whenGrammarSettled()).toBe(true);
+      assert.equal(await editor.whenGrammarSettled(), true);
       check(test);
       editor.getBuffer().clearUndoStack();
       editor.getBuffer().append("program upstream_tail\nend program upstream_tail\n");
-      expect(await editor.whenGrammarSettled()).toBe(true);
+      assert.equal(await editor.whenGrammarSettled(), true);
       check(test);
       editor.undo();
-      expect(await editor.whenGrammarSettled()).toBe(true);
-      expect(editor.getText()).toBe(test.text);
+      assert.equal(await editor.whenGrammarSettled(), true);
+      assert.equal(editor.getText(), test.text);
       check(test);
     });
   }
